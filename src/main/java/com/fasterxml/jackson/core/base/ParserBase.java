@@ -193,6 +193,8 @@ public abstract class ParserBase extends ParserMinimalBase
 
     protected BigInteger _numberBigInt;
 
+    protected final StreamReadConstraints _streamReadConstraints;
+
     protected BigDecimal _numberBigDecimal;
 
     // And then other information about value itself
@@ -232,6 +234,7 @@ public abstract class ParserBase extends ParserMinimalBase
     protected ParserBase(IOContext ctxt, int features) {
         super(features);
         _ioContext = ctxt;
+        _streamReadConstraints = ctxt.streamReadConstraints();
         _textBuffer = ctxt.constructTextBuffer();
         DupDetector dups = Feature.STRICT_DUPLICATE_DETECTION.enabledIn(features)
                 ? DupDetector.rootDetector(this) : null;
@@ -551,7 +554,7 @@ public abstract class ParserBase extends ParserMinimalBase
         return JsonToken.VALUE_NUMBER_FLOAT;
     }
     
-    protected final JsonToken resetAsNaN(String valueStr, double value)
+    protected final JsonToken resetAsNaN(String valueStr, double value)throws IOException
     {
         _textBuffer.resetWithString(valueStr);
         _numberDouble = value;
@@ -1138,6 +1141,10 @@ public abstract class ParserBase extends ParserMinimalBase
         return reportInvalidBase64Char(b64variant, ch, bindex, null);
     }
 
+    public StreamReadConstraints streamReadConstraints() {
+        return _streamReadConstraints;
+    }
+
     /**
      * @param bindex Relative index within base64 character unit; between 0
      *   and 3 (as unit has exactly 4 characters)
@@ -1180,7 +1187,7 @@ public abstract class ParserBase extends ParserMinimalBase
      * @since 2.9
      */
     protected Object _getSourceReference() {
-        if (JsonParser.Feature.INCLUDE_SOURCE_IN_LOCATION.enabledIn(_features)) {
+        if (Feature.INCLUDE_SOURCE_IN_LOCATION.enabledIn(_features)) {
             return _ioContext.getSourceReference();
         }
         return null;
@@ -1211,4 +1218,14 @@ public abstract class ParserBase extends ParserMinimalBase
 
     // Can't declare as deprecated, for now, but shouldn't be needed
     protected void _finishString() throws IOException { }
+
+    protected final void createChildArrayContext(final int lineNr, final int colNr) throws IOException {
+        _parsingContext = _parsingContext.createChildArrayContext(lineNr, colNr);
+        _streamReadConstraints.validateNestingDepth(_parsingContext.getNestingDepth());
+    }
+
+    protected final void createChildObjectContext(final int lineNr, final int colNr) throws IOException {
+        _parsingContext = _parsingContext.createChildObjectContext(lineNr, colNr);
+        _streamReadConstraints.validateNestingDepth(_parsingContext.getNestingDepth());
+    }
 }

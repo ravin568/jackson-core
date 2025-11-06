@@ -42,10 +42,7 @@ public abstract class TSFBuilder<F extends JsonFactory,
     /* Configured features
     /**********************************************************************
      */
-    
-    /**
-     * Set of {@link TokenStreamFactory.Feature}s enabled, as bitmask.
-     */
+
     protected int _factoryFeatures;
 
     /**
@@ -57,6 +54,8 @@ public abstract class TSFBuilder<F extends JsonFactory,
      * Set of {@link JsonGenerator.Feature}s enabled, as bitmask.
      */
     protected int _streamWriteFeatures;
+
+    protected StreamReadConstraints _streamReadConstraints;
 
     /*
     /**********************************************************************
@@ -287,5 +286,10 @@ public abstract class TSFBuilder<F extends JsonFactory,
     }
     protected void _legacyDisable(JsonGenerator.Feature f) {
         _streamWriteFeatures &= ~f.getMask();
+    }
+
+    public B streamReadConstraints(StreamReadConstraints streamReadConstraints) {
+        _streamReadConstraints = streamReadConstraints;
+        return _this();
     }
 }

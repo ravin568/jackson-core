@@ -271,6 +271,12 @@ public final class CharTypes
         return (byte[]) HB.clone();
     }
 
+
+    public static char hexToChar(int ch)
+    {
+        return HC[ch];
+    }
+
     // @since 2.10
     private static class AltEscapes {
         public final static AltEscapes instance = new AltEscapes();
