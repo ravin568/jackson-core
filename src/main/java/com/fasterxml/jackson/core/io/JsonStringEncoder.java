@@ -1,5 +1,6 @@
 package com.fasterxml.jackson.core.io;
 
+import java.io.IOException;
 import java.util.Arrays;
 
 import com.fasterxml.jackson.core.util.ByteArrayBuilder;
@@ -62,7 +63,7 @@ public final class JsonStringEncoder
      * Method that will quote text contents using JSON standard quoting,
      * and return results as a character array
      */
-    public char[] quoteAsString(String input)
+    public char[] quoteAsString(String input) throws IOException
     {
         char[] outputBuffer = new char[INITIAL_CHAR_BUFFER_SIZE];
         final int[] escCodes = CharTypes.get7BitOutputEscapes();
@@ -133,7 +134,7 @@ public final class JsonStringEncoder
      *
      * @since 2.10
      */
-    public char[] quoteAsString(CharSequence input)
+    public char[] quoteAsString(CharSequence input) throws IOException
     {
         // 15-Aug-2019, tatu: Optimize common case as JIT can't get rid of overhead otherwise
         if (input instanceof String) {

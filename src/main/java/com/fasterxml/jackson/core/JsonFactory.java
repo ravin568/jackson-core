@@ -288,6 +288,14 @@ public class JsonFactory
      */
     protected final char _quoteChar;
 
+    /**
+     * Read constraints to use for {@link JsonParser}s constructed using
+     * this factory.
+     *
+     * @since 2.15
+     */
+    protected StreamReadConstraints _streamReadConstraints;
+
     /*
     /**********************************************************
     /* Construction
@@ -1716,8 +1724,17 @@ public class JsonFactory
      * Overridable factory method that actually instantiates desired
      * context object.
      */
-    protected IOContext _createContext(Object srcRef, boolean resourceManaged) {
-        return new IOContext(_getBufferRecycler(), srcRef, resourceManaged);
+    @Deprecated // @since 2.13
+    protected IOContext _createContext(Object rawContentRef, boolean resourceManaged) {
+        return new IOContext(_streamReadConstraints, _getBufferRecycler(),
+                _createContentReference(rawContentRef),
+                resourceManaged);
+    }
+
+    protected ContentReference _createContentReference(Object contentAccessor) {
+        // 21-Mar-2021, tatu: For now assume "canHandleBinaryNatively()" is reliable
+        //    indicator of textual vs binary format:
+        return ContentReference.construct(!canHandleBinaryNatively(), contentAccessor);
     }
 
     /**
@@ -1729,7 +1746,9 @@ public class JsonFactory
     protected IOContext _createNonBlockingContext(Object srcRef) {
         // [jackson-core#479]: allow recycling for non-blocking parser again
         // now that access is thread-safe
-        return new IOContext(_getBufferRecycler(), srcRef, false);
+        return new IOContext(_streamReadConstraints, _getBufferRecycler(),
+                _createContentReference(srcRef),
+                false);
     }
 
     /*

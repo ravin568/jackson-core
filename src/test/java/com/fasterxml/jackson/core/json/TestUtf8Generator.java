@@ -15,8 +15,7 @@ public class TestUtf8Generator extends BaseTest
     public void testUtf8Issue462() throws Exception
     {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        IOContext ioc = new IOContext(new BufferRecycler(), bytes, true);
-        JsonGenerator gen = new UTF8JsonGenerator(ioc, 0, null, bytes, '"');
+        JsonGenerator gen = JSON_F.createGenerator(bytes, JsonEncoding.UTF8);
         String str = "Natuurlijk is alles gelukt en weer een tevreden klant\uD83D\uDE04";
         int length = 4000 - 38;
 
@@ -26,7 +25,7 @@ public class TestUtf8Generator extends BaseTest
         gen.writeString(str);
         gen.flush();
         gen.close();
-        
+
         // Also verify it's parsable?
         JsonParser p = JSON_F.createParser(bytes.toByteArray());
         for (int i = 1; i <= length; ++i) {

@@ -1,14 +1,16 @@
 package com.fasterxml.jackson.core.io;
 
-import com.fasterxml.jackson.core.io.IOContext;
+import com.fasterxml.jackson.core.StreamReadConstraints;
 import com.fasterxml.jackson.core.util.BufferRecycler;
 
 public class TestIOContext
-    extends com.fasterxml.jackson.core.BaseTest
+        extends com.fasterxml.jackson.core.BaseTest
 {
     public void testAllocations() throws Exception
     {
-        IOContext ctxt = new IOContext(new BufferRecycler(), "N/A", true);
+        IOContext ctxt = new IOContext(StreamReadConstraints.defaults(),
+                new BufferRecycler(),
+                ContentReference.rawReference("N/A"), true);
 
         /* I/O Read buffer */
 
@@ -90,4 +92,3 @@ public class TestIOContext
         ctxt.releaseNameCopyBuffer(null);
     }
 }
-

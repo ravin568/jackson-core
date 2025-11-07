@@ -1,8 +1,12 @@
 package com.fasterxml.jackson.core.io;
 
 import com.fasterxml.jackson.core.JsonEncoding;
+import com.fasterxml.jackson.core.StreamReadConstraints;
 import com.fasterxml.jackson.core.util.BufferRecycler;
 import com.fasterxml.jackson.core.util.TextBuffer;
+
+import javax.xml.soap.AttachmentPart;
+import java.io.ByteArrayOutputStream;
 
 /**
  * To limit number of configuration and state objects to pass, all
@@ -30,6 +34,8 @@ public class IOContext
      * Encoding used by the underlying stream, if known.
      */
     protected JsonEncoding _encoding;
+
+    protected final ContentReference _contentReference;
 
     /**
      * Flag that indicates whether underlying input/output source/target
@@ -92,16 +98,22 @@ public class IOContext
      */
     protected char[] _nameCopyBuffer;
 
+    protected final StreamReadConstraints _streamReadConstraints;
+
     /*
     /**********************************************************
     /* Life-cycle
     /**********************************************************
      */
 
-    public IOContext(BufferRecycler br, Object sourceRef, boolean managedResource)
+    public IOContext(StreamReadConstraints src, BufferRecycler br,
+                     ContentReference contentRef, boolean managedResource)
     {
+        _streamReadConstraints = (src == null) ?
+                StreamReadConstraints.defaults() : src;
         _bufferRecycler = br;
-        _sourceRef = sourceRef;
+        _contentReference = contentRef;
+        _sourceRef = contentRef.getRawContent();
         _managedResource = managedResource;
     }
 
@@ -290,5 +302,17 @@ public class IOContext
     private IllegalArgumentException wrongBuf() {
         // sanity check failed; trying to return different, smaller buffer.
         return new IllegalArgumentException("Trying to release buffer smaller than original");
+    }
+
+    /**
+     * @return constraints for streaming reads
+     * @since 2.15
+     */
+    public StreamReadConstraints streamReadConstraints() {
+        return _streamReadConstraints;
+    }
+
+    public ContentReference contentReference() {
+        return _contentReference;
     }
 }
